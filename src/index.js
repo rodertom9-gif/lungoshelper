@@ -4,10 +4,11 @@ import { handleInteraction } from "./commands.js";
 import { loadEnv } from "./env.js";
 import { handleForbiddenPing } from "./forbiddenPing.js";
 import { Store } from "./storage.js";
+import { registerCommands } from "./registration.js";
 
 await loadEnv();
 
-const { token, botName, dataFile } = getConfig();
+const { token, guildId, botName, dataFile } = getConfig();
 
 if (!token) {
   throw new Error("DISCORD_TOKEN fehlt in deiner .env Datei.");
@@ -18,8 +19,13 @@ const client = new Client({
 });
 const store = new Store(dataFile);
 
-client.once(Events.ClientReady, (readyClient) => {
+client.once(Events.ClientReady, async (readyClient) => {
   console.log(`${botName} ist online als ${readyClient.user.tag}.`);
+  try {
+    await registerCommands({ token, clientId: readyClient.user.id, guildId });
+  } catch (error) {
+    console.error("Slash-Command-Registrierung fehlgeschlagen:", error);
+  }
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
