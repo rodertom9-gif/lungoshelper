@@ -1,0 +1,4 @@
+node_modules/
+.env
+data/*.json
+!data/items.example.json
