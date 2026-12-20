@@ -9,6 +9,11 @@ Ein kleiner Discord-Bot fuer Minecraft-Plugins und Mods.
 - `/listplugins` listet alle Plugins mit Links.
 - `/listmods` listet alle Mods mit Links.
 
+- `/addforbiddenpingrole rolle` verbietet das Pingen einer Rolle.
+- `/removeforbiddenpingrole rolle` erlaubt das Pingen wieder.
+
+Wer eine verbotene Rolle pingt, bekommt **1 Tag Timeout** und eine **DM**. Der Bot braucht dafuer die Berechtigung `Mitglieder timeouten` und seine Rolle muss ueber den Rollen der Mitglieder stehen.
+
 Die Add-Commands sind auf Nutzer mit `Server verwalten` beschraenkt, damit nicht jeder Links eintragen kann.
 
 ## Setup

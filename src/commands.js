@@ -54,21 +54,21 @@ const listMods = new SlashCommandBuilder()
   .setDescription("Listet alle gespeicherten Mods.")
   .setDMPermission(false);
 
-const addBlocker = new SlashCommandBuilder()
-  .setName("addblocker")
-  .setDescription("Fuegt eine Rolle zum Blocker hinzu.")
+const addForbiddenPingRole = new SlashCommandBuilder()
+  .setName("addforbiddenpingrole")
+  .setDescription("Verbietet das Pingen einer Rolle (1 Tag Timeout bei Verstoss).")
   .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageGuild)
   .setDMPermission(false)
   .addRoleOption((option) =>
     option
       .setName("rolle")
-      .setDescription("Die Rolle, die nicht mehr gepingt werden darf")
+      .setDescription("Die Rolle, die nicht gepingt werden darf")
       .setRequired(true),
   );
 
-const removeBlocker = new SlashCommandBuilder()
-  .setName("removeblocker")
-  .setDescription("Entfernt eine Rolle vom Blocker.")
+const removeForbiddenPingRole = new SlashCommandBuilder()
+  .setName("removeforbiddenpingrole")
+  .setDescription("Erlaubt das Pingen einer Rolle wieder.")
   .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageGuild)
   .setDMPermission(false)
   .addRoleOption((option) =>
@@ -78,7 +78,14 @@ const removeBlocker = new SlashCommandBuilder()
       .setRequired(true),
   );
 
-export const commandData = [addPlugin, addMod, listPlugins, listMods, addBlocker, removeBlocker].map((command) =>
+export const commandData = [
+  addPlugin,
+  addMod,
+  listPlugins,
+  listMods,
+  addForbiddenPingRole,
+  removeForbiddenPingRole,
+].map((command) =>
   command.toJSON(),
 );
 
@@ -100,11 +107,11 @@ export async function handleInteraction(interaction, store, botName) {
     case "listmods":
       await listItems(interaction, store, "mods", botName.replace(/plugins/gi, "mods"));
       break;
-    case "addblocker":
-      await handleAddBlocker(interaction, store);
+    case "addforbiddenpingrole":
+      await handleAddForbiddenPingRole(interaction, store);
       break;
-    case "removeblocker":
-      await handleRemoveBlocker(interaction, store);
+    case "removeforbiddenpingrole":
+      await handleRemoveForbiddenPingRole(interaction, store);
       break;
   }
 }
@@ -205,7 +212,7 @@ function escapeMarkdown(value) {
   return value.replace(/[\\[\]()`*_~|>]/g, "\\$&");
 }
 
-async function handleAddBlocker(interaction, store) {
+async function handleAddForbiddenPingRole(interaction, store) {
   if (!interaction.memberPermissions?.has(PermissionsBitField.Flags.ManageGuild)) {
     await interaction.reply({
       content: "Dafuer brauchst du die Berechtigung `Server verwalten`.",
@@ -215,15 +222,25 @@ async function handleAddBlocker(interaction, store) {
   }
 
   const role = interaction.options.getRole("rolle", true);
+  const blockedRoles = await store.getBlockedRoles();
+
+  if (blockedRoles.includes(role.id)) {
+    await interaction.reply({
+      content: `Die Rolle **${escapeMarkdown(role.name)}** ist bereits verboten.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
   await store.addBlockedRole(role.id);
 
   await interaction.reply({
-    content: `Die Rolle **${escapeMarkdown(role.name)}** wurde zum Blocker hinzugefuegt. User, die diese Rolle pingen, werden getimeoutet.`,
+    content: `Die Rolle **${escapeMarkdown(role.name)}** darf jetzt nicht mehr gepingt werden. Wer sie trotzdem pingt, bekommt 1 Tag Timeout und eine DM.`,
     flags: MessageFlags.Ephemeral,
   });
 }
 
-async function handleRemoveBlocker(interaction, store) {
+async function handleRemoveForbiddenPingRole(interaction, store) {
   if (!interaction.memberPermissions?.has(PermissionsBitField.Flags.ManageGuild)) {
     await interaction.reply({
       content: "Dafuer brauchst du die Berechtigung `Server verwalten`.",
@@ -233,10 +250,20 @@ async function handleRemoveBlocker(interaction, store) {
   }
 
   const role = interaction.options.getRole("rolle", true);
+  const blockedRoles = await store.getBlockedRoles();
+
+  if (!blockedRoles.includes(role.id)) {
+    await interaction.reply({
+      content: `Die Rolle **${escapeMarkdown(role.name)}** steht nicht auf der Liste der verbotenen Rollen.`,
+      flags: MessageFlags.Ephemeral,
+    });
+    return;
+  }
+
   await store.removeBlockedRole(role.id);
 
   await interaction.reply({
-    content: `Die Rolle **${escapeMarkdown(role.name)}** wurde vom Blocker entfernt.`,
+    content: `Die Rolle **${escapeMarkdown(role.name)}** darf wieder gepingt werden.`,
     flags: MessageFlags.Ephemeral,
   });
 }
