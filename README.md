@@ -12,7 +12,7 @@ Ein kleiner Discord-Bot fuer Minecraft-Plugins und Mods.
 - `/addforbiddenpingrole rolle` verbietet das Pingen einer Rolle.
 - `/removeforbiddenpingrole rolle` erlaubt das Pingen wieder.
 
-Wer eine verbotene Rolle pingt, bekommt **1 Tag Timeout** und eine **DM**. Der Bot braucht dafuer die Berechtigung `Mitglieder timeouten` und seine Rolle muss ueber den Rollen der Mitglieder stehen.
+Wer eine verbotene Rolle pingt **oder ein Mitglied, das eine verbotene Rolle besitzt** (z. B. den Owner), bekommt **1 Tag Timeout** und eine **DM**. Der Bot braucht dafuer die Berechtigung `Mitglieder timeouten` und seine Rolle muss ueber den Rollen der Mitglieder stehen.
 
 Die Add-Commands sind auf Nutzer mit `Server verwalten` beschraenkt, damit nicht jeder Links eintragen kann.
 
